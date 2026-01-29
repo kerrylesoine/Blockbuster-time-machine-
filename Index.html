@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Blockbuster Time Machine</title>
+  <style>
+    body {
+      background: #0b1d3a;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #ffd700;
+      text-align: center;
+    }
+
+    .controls {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    input[type="date"] {
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 10px 16px;
+      font-size: 16px;
+      background: #ffd700;
+      border: none;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 20px;
+    }
+
+    .movie {
+      text-align: center;
+    }
+
+    .movie img {
+      width: 100%;
+      border-radius: 6px;
+    }
+
+    .badge {
+      background: #ffd700;
+      color: #000;
+      padding: 4px 6px;
+      font-size: 12px;
+      display: inline-block;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🎬 Blockbuster Time Machine</h1>
+
+<div class="controls">
+  <input type="date" id="datePicker" />
+  <button onclick="loadMovies()">Browse Blockbuster</button>
+</div>
+
+<div class="grid" id="movies"></div>
+
+<script>
+  const API_KEY = "PASTE_YOUR_TMDB_API_KEY_HERE";
+  const POSTER_BASE = "https://image.tmdb.org/t/p/w500";
+
+  async function loadMovies() {
+    const dateValue = document.getElementById("datePicker").value;
+    if (!dateValue) return;
+
+    const selectedYear = new Date(dateValue).getFullYear();
+
+    // Blockbuster logic
+    const releaseStart = selectedYear - 6;
+    const releaseEnd = selectedYear - 1;
+
+    const url = `https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&sort_by=popularity.desc&primary_release_date.gte=${releaseStart}-01-01&primary_release_date.lte=${releaseEnd}-12-31&page=1`;
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    const container = document.getElementById("movies");
+    container.innerHTML = "";
+
+    data.results.slice(0, 24).forEach(movie => {
+      if (!movie.poster_path) return;
+
+      const isNewRelease = movie.release_date.startsWith(selectedYear - 1);
+
+      container.innerHTML += `
+        <div class="movie">
+          <img src="${POSTER_BASE}${movie.poster_path}" />
+          <strong>${movie.title}</strong><br/>
+          <small>${movie.release_date.slice(0, 4)}</small><br/>
+          ${isNewRelease ? '<div class="badge">New Release</div>' : ''}
+        </div>
+      `;
+    });
+  }
+</script>
+
+</body>
+</html>
